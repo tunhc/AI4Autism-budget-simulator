@@ -1,0 +1,169 @@
+
+<h2 class="sr-only">AI4Autism budget simulator — select a scale (50, 100, 200, or 500 schools) to see projected costs across 6 teams</h2>
+
+<style>
+.sim-wrap { font-family: var(--font-sans); padding: 1rem 0 2rem; }
+.scale-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.scl-btn { padding: 8px 18px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+.scl-btn:hover { border-color: var(--color-border-primary); color: var(--color-text-primary); }
+.scl-btn.active { background: #3B82F6; border-color: #3B82F6; color: #fff; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 1.5rem; }
+.kpi-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.kpi-lbl { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 5px; letter-spacing: .04em; }
+.kpi-val { font-size: 17px; font-weight: 500; }
+.kpi-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 3px; }
+.teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px,1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.t-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.t-hdr { padding: 10px 14px; display: flex; align-items: center; gap: 9px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.t-name { font-size: 13px; font-weight: 500; }
+.t-mem { margin-left: auto; font-size: 11px; color: var(--color-text-tertiary); background: var(--color-background-tertiary); padding: 2px 8px; border-radius: 10px; }
+.t-body { padding: 10px 14px; }
+.s-row { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0; }
+.s-lbl { font-size: 12px; color: var(--color-text-secondary); }
+.s-val { font-size: 13px; font-weight: 500; }
+.s-delta { font-size: 10px; margin-left: 5px; color: #22c55e; }
+.t-note { font-size: 11px; color: var(--color-text-tertiary); margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--color-border-tertiary); }
+.yr1-row { border-top: 0.5px solid var(--color-border-tertiary); margin-top: 4px; padding-top: 6px; }
+.sect { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 12px; }
+.sect-ttl { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: .06em; margin-bottom: 12px; text-transform: uppercase; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; padding: 3px 4px; border-radius: 6px; transition: background .12s; }
+.bar-row:hover { background: var(--color-background-secondary); }
+.bar-lbl { width: 68px; font-size: 12px; color: var(--color-text-secondary); text-align: right; flex-shrink: 0; }
+.bar-lbl.active { color: var(--color-text-primary); font-weight: 500; }
+.bar-track { flex: 1; height: 26px; background: var(--color-background-tertiary); border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; display: flex; transition: width .5s ease; border-radius: 5px; overflow: hidden; }
+.bar-seg { height: 100%; }
+.bar-tot { width: 72px; text-align: right; font-size: 12px; color: var(--color-text-secondary); flex-shrink: 0; }
+.bar-tot.active { color: var(--color-text-primary); font-weight: 500; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+.leg-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.eff-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.eff-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; text-align: center; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); transition: border-color .15s; }
+.eff-card.active { border-color: #3B82F6; }
+.eff-sc { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 4px; }
+.eff-v { font-size: 16px; font-weight: 500; }
+.eff-lb { font-size: 10px; color: var(--color-text-tertiary); margin-top: 2px; }
+</style>
+
+<div class="sim-wrap">
+  <div class="scale-row">
+    <button class="scl-btn active" onclick="sc(50)"  id="b50">AI4Autism 50</button>
+    <button class="scl-btn"        onclick="sc(100)" id="b100">AI4Autism 100</button>
+    <button class="scl-btn"        onclick="sc(200)" id="b200">AI4Autism 200</button>
+    <button class="scl-btn"        onclick="sc(500)" id="b500">AI4Autism 500</button>
+  </div>
+  <div class="kpi-grid" id="kpi"></div>
+  <div class="teams-grid" id="tg"></div>
+  <div class="sect" id="cmp"></div>
+  <div class="sect">
+    <div class="sect-ttl">Chi phí / trường / tháng — hiệu quả theo quy mô</div>
+    <div class="eff-grid" id="eg"></div>
+  </div>
+</div>
+
+<script>
+const SCALES=[50,100,200,500];
+const TM=[
+  {id:'tech',   name:'Tech Team',        color:'#3b82f6'},
+  {id:'gday',   name:'Giảng dạy',        color:'#eab308'},
+  {id:'bdI',    name:'BD International', color:'#0ea5e9'},
+  {id:'bdD',    name:'BD Domestic',      color:'#f97316'},
+  {id:'sch',    name:'Alpha Schools',    color:'#22c55e'},
+  {id:'aqua',   name:'Aquaponic',        color:'#14b8a6'},
+];
+const D={
+  50:{n:50,teams:{
+    tech:{m:3,buy:154425000,mo:18927000,note:'3 devs · Supabase + Vercel + GitHub · API: Claude $150 + GPT-4o $90 + Gemini $60'},
+    gday:{m:1,buy:25000000,mo:2187000,note:'Thầy Thịnh · 1 Zoom Pro · Google Workspace'},
+    bdI:{m:3,buy:85500000,mo:5049000,note:'3 BD Quốc tế · 3 laptops 25M · AI marketing tools'},
+    bdD:{m:3,buy:102000000,mo:7182000,note:'3 BD Nội địa · 3 laptops 25M · Social media suite'},
+    sch:{m:5,buy:144900000,mo:15000000,note:'50 Alpha Schools · Cameras + tablets · Cloud infra'},
+    aqua:{m:2,buy:52980000,mo:3390000,note:'2 người · Sensors + equipment · Monitoring system'},
+  }},
+  100:{n:100,teams:{
+    tech:{m:4,buy:194425000,mo:27027000,note:'+1 dev (40M) · API x2: Claude $300 + GPT $180 + Gemini $120'},
+    gday:{m:2,buy:50000000,mo:3375000,note:'+1 instructor (25M) · 2 Zoom Pro'},
+    bdI:{m:4,buy:110500000,mo:6732000,note:'+1 BD Quốc tế (25M)'},
+    bdD:{m:4,buy:127000000,mo:9576000,note:'+1 BD Nội địa (25M)'},
+    sch:{m:8,buy:219900000,mo:26000000,note:'100 trường · +50 school hardware packages · Infra upgrade'},
+    aqua:{m:3,buy:72980000,mo:5085000,note:'+1 người (20M)'},
+  }},
+  200:{n:200,teams:{
+    tech:{m:6,buy:274425000,mo:43227000,note:'+3 devs · API x4: Claude $600 + GPT $360 + Gemini $240'},
+    gday:{m:3,buy:75000000,mo:4968000,note:'+2 instructors · 3 Zoom Pro'},
+    bdI:{m:6,buy:160500000,mo:10098000,note:'+3 BD Quốc tế'},
+    bdD:{m:6,buy:177000000,mo:14364000,note:'+3 BD Nội địa'},
+    sch:{m:12,buy:369900000,mo:50000000,note:'200 trường · +150 school hardware · Enterprise Supabase'},
+    aqua:{m:4,buy:92980000,mo:6780000,note:'+2 người'},
+  }},
+  500:{n:500,teams:{
+    tech:{m:10,buy:434425000,mo:99927000,note:'+7 devs · API x10: Claude $1,500 + GPT $900 + Gemini $600'},
+    gday:{m:5,buy:125000000,mo:11340000,note:'+4 instructors · 5 Zoom Pro · LMS platform'},
+    bdI:{m:10,buy:310500000,mo:25000000,note:'+7 BD Quốc tế · Enterprise sales tools'},
+    bdD:{m:10,buy:327000000,mo:35910000,note:'+7 BD Nội địa · Scale marketing suite'},
+    sch:{m:25,buy:819900000,mo:123000000,note:'500 trường · Full hardware rollout · Enterprise infra'},
+    aqua:{m:6,buy:132980000,mo:10170000,note:'+4 người · Scale sensors + automation'},
+  }},
+};
+let cur=50;
+function tot(s){let b=0,m=0;Object.values(D[s].teams).forEach(t=>{b+=t.buy;m+=t.mo;});return{buy:b,mo:m,yr:b+m*12};}
+function fm(n){if(n>=1e9)return(n/1e9).toFixed(2)+'B ₫';if(n>=1e6)return Math.round(n/1e6)+'M ₫';return Math.round(n/1e3)+'K ₫';}
+function fv(n){return n.toLocaleString('vi-VN')+'₫';}
+function sc(s){
+  cur=s;
+  SCALES.forEach(x=>{document.getElementById('b'+x).classList.toggle('active',x===s);});
+  render();
+}
+function render(){
+  const t=tot(cur);
+  const ps=Math.round(t.mo/D[cur].n);
+  document.getElementById('kpi').innerHTML=`
+    <div class="kpi-card"><div class="kpi-lbl">Mua sắm (1 lần)</div><div class="kpi-val" style="color:#f97316">${fm(t.buy)}</div><div class="kpi-sub">${fv(t.buy)}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Chi phí / tháng</div><div class="kpi-val" style="color:#22c55e">${fm(t.mo)}</div><div class="kpi-sub">${fv(t.mo)}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Tổng năm 1</div><div class="kpi-val" style="color:#a78bfa">${fm(t.yr)}</div><div class="kpi-sub">${fv(t.yr)}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Chi phí / trường / tháng</div><div class="kpi-val" style="color:#3b82f6">${fm(ps)}</div><div class="kpi-sub">scale hiệu quả hơn khi tăng</div></div>`;
+  const base=D[50];
+  document.getElementById('tg').innerHTML=TM.map(tm=>{
+    const td=D[cur].teams[tm.id],bd=base.teams[tm.id];
+    const bu=td.buy>bd.buy?`<span class="s-delta">+${fm(td.buy-bd.buy)}</span>`:'';
+    const mu=td.mo>bd.mo?`<span class="s-delta">+${fm(td.mo-bd.mo)}</span>`:'';
+    return `<div class="t-card" style="border-color:${tm.color}44">
+      <div class="t-hdr" style="background:${tm.color}14;border-bottom-color:${tm.color}33">
+        <span style="width:9px;height:9px;border-radius:2px;background:${tm.color};display:inline-block;flex-shrink:0"></span>
+        <span class="t-name" style="color:${tm.color}">${tm.name}</span>
+        <span class="t-mem">${td.m} người</span>
+      </div>
+      <div class="t-body">
+        <div class="s-row"><span class="s-lbl">Mua sắm</span><span class="s-val" style="color:#f97316">${fm(td.buy)}${bu}</span></div>
+        <div class="s-row"><span class="s-lbl">/ Tháng</span><span class="s-val" style="color:#22c55e">${fm(td.mo)}${mu}</span></div>
+        <div class="s-row yr1-row"><span class="s-lbl">Năm 1</span><span class="s-val" style="color:#a78bfa">${fm(td.buy+td.mo*12)}</span></div>
+        <div class="t-note">${td.note}</div>
+      </div></div>`;
+  }).join('');
+  const maxMo=tot(500).mo;
+  const leg=TM.map(t=>`<div class="leg-item"><div class="leg-dot" style="background:${t.color}"></div>${t.name}</div>`).join('');
+  const bars=SCALES.map(s=>{
+    const total=tot(s).mo;
+    const pct=(total/maxMo*100).toFixed(1);
+    const segs=TM.map(tm=>{const v=D[s].teams[tm.id].mo;return`<div class="bar-seg" style="width:${(v/total*100).toFixed(1)}%;background:${tm.color}" title="${tm.name}: ${fm(v)}"></div>`;}).join('');
+    const act=s===cur;
+    return `<div class="bar-row" onclick="sc(${s})">
+      <div class="bar-lbl ${act?'active':''}">${act?'▶':''} Scale ${s}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;border:${act?'1.5px solid var(--color-border-primary)':'none'};border-radius:4px">${segs}</div></div>
+      <div class="bar-tot ${act?'active':''}">${fm(total)}</div></div>`;
+  }).join('');
+  document.getElementById('cmp').innerHTML=`<div class="sect-ttl">So sánh chi phí tháng — click để đổi kịch bản</div><div class="legend-row">${leg}</div>${bars}<div style="font-size:11px;color:var(--color-text-tertiary);margin-top:6px;text-align:right">Hover lên thanh để xem chi tiết theo team</div>`;
+  document.getElementById('eg').innerHTML=SCALES.map(s=>{
+    const ps2=Math.round(tot(s).mo/D[s].n);
+    const act=s===cur;
+    return `<div class="eff-card ${act?'active':''}" onclick="sc(${s})">
+      <div class="eff-sc" style="${act?'color:#3b82f6;font-weight:500':''}">Scale ${s}</div>
+      <div class="eff-v" style="color:${act?'#22c55e':'var(--color-text-primary)'}">${fm(ps2)}</div>
+      <div class="eff-lb">/ trường / tháng</div>
+      <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:3px">Tổng: ${fm(tot(s).mo)}</div>
+    </div>`;
+  }).join('');
+}
+render();
+</script>
